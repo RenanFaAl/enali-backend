@@ -196,7 +196,35 @@ No Windows, Linux ou Mac, abra o terminal na raiz do backend e execute:
 gradlew bootRun
 ```
 
-### 4. Acessar a API
+### 4. Criar o primeiro administrador no banco de dados
+
+Como o cadastro de novos administradores exige permissão administrativa já autenticada, o primeiro usuário (`ADMIN_MASTER`) deve ser inserido manualmente no banco de dados após a criação das tabelas:
+
+1. **Gere um hash BCrypt para a senha inicial:**
+   * Utilize um gerador de hash **BCrypt** online (com custo/`rounds` igual a `10`) ou o `BCryptPasswordEncoder` do próprio Spring Security.
+   * Copie o hash completo gerado (iniciado por `$2a$10$`, `$2b$10$` ou `$2y$10$`). A coluna `senha` nunca deve armazenar texto puro.
+
+2. **Insira o registro na tabela `administrador`:**
+   Execute o comando SQL abaixo no banco `enali`, substituindo o e-mail e o hash gerado (ajuste os nomes das colunas caso seu schema possua outros campos obrigatórios `NOT NULL`):
+
+   ```sql
+   INSERT INTO administrador (nome, email, senha, nivel_acesso, ativo, data_criacao)
+   VALUES (
+       'Administrador Master',
+       'admin@enali.com',
+       'SUBSTITUA_PELO_HASH_BCRYPT_GERADO',
+       'ADMIN_MASTER',
+       true,
+       CURRENT_TIMESTAMP
+   );
+   ```
+
+3. **Realize o primeiro login:**
+   Envie uma requisição `POST /auth/admin/signin` informando o `email` e a senha em texto puro definidos acima para obter o token `Bearer` JWT.
+
+> **⚠️ Alerta de Segurança:** Caso tenha utilizado uma senha provisória ou gerado o hash em uma ferramenta online de terceiros, **altere essa senha imediatamente após realizar o primeiro login no sistema**.
+
+### 5. Acessar a API
 
 Considerando a configuração padrão da aplicação, a API estará disponível em:
 
@@ -221,7 +249,7 @@ Exemplos de endpoints implementados para as entidades:
 
 
 
-### 5. Testar as requisições
+### 6. Testar as requisições
 
 As requisições HTTP podem ser testadas utilizando a extensão REST Client do Visual Studio Code. Para isso utilize a pasta `http` e execute as requisições pela opção **Send Request**.
 
